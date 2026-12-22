@@ -1,0 +1,66 @@
+import matplotlib.pyplot as plt
+import numpy as np
+
+# Tuple format: (l, w_exact_UCO, w_schwarzschild, w_WKB_UCO)
+omegas = [
+    (
+        2,
+        0.4086426878018886 - 0.20321248946999035j,
+        0.3736692476495234 - 0.08896868856626758j,
+        0.45519 - 0.19812j,
+    ),
+    (
+        3,
+        0.6315031169772385 - 0.23053213536760725j,
+        0.5994309821901536 - 0.0927034422059699j,
+        0.65803 - 0.23074j,
+    ),
+    (
+        4,
+        0.8374528934319722 - 0.2484368434711822j,
+        0.8091834236140509 - 0.09414869324632906j,
+        0.85394 - 0.26086j,
+    ),
+    (
+        5,
+        1.0347919143380662 - 0.26324669848317167j,
+        1.012305757146459 - 0.09488643170966463j,
+        1.04607 - 0.28835j,
+    ),
+]
+
+t = np.linspace(0, 45, 3000)
+fig, axes = plt.subplots(2, 2, figsize=(11, 7), sharex=True, sharey=True)
+
+for ax, (l, w1, w_schw, w_wkb) in zip(axes.flatten(), omegas):
+  y1 = np.exp(w1.imag * t) * np.cos(w1.real * t)
+  y_schw = np.exp(w_schw.imag * t) * np.cos(w_schw.real * t)
+  y_wkb = np.exp(w_wkb.imag * t) * np.cos(w_wkb.real * t)
+
+  ax.plot(t, y1, label=rf'UCO ($\omega = {w1.real:.3f}{w1.imag:+.3f}i$)')
+  ax.plot(
+      t,
+      y_schw,
+      '--',
+      label=rf'Schwarzschild ($\omega = {w_schw.real:.3f}{w_schw.imag:+.3f}i$)',
+  )
+  ax.plot(
+      t,
+      y_wkb,
+      ':',
+      color='tab:green',
+      label=rf'WKB UCO QNFs ($\omega = {w_wkb.real:.3f}{w_wkb.imag:+.3f}i$)',
+  )
+
+  ax.set_title(rf'$\ell = {l}$')
+  ax.grid(True)
+  ax.legend(loc='upper right', fontsize=8)
+
+# Label outer edges cleanly
+for ax in axes[:, 0]:
+  ax.set_ylabel('Amplitude')
+for ax in axes[-1, :]:
+  ax.set_xlabel('Time (t)')
+
+plt.tight_layout()
+plt.show()

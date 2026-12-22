@@ -1,0 +1,56 @@
+from scipy.integrate import solve_ivp
+import numpy as np
+import math
+from scipy.optimize import root
+import matplotlib.pyplot as plt
+k = 2
+rb = k
+ri = 0.001
+omegas = [
+    (2, 0.4 - 0.09j),
+    (3, 0.6 - 0.09j),
+    (4, 0.8 - 0.09j),
+    (5, 1.0 - 0.09j)
+]
+
+def g(r):
+    return 1-k/r
+
+def Vr(r, l):
+    L = l*(l+1)
+    return (1-k/r)*(L/r**2 - 3*k/r**3)
+def interioir(w,l):
+    def equations(r,u):
+        R, P = u
+        dR = P/g(r)
+        dP = (Vr(r,l) - w**2)*R/g(r)
+        return [dR,dP]
+    y0 = [1+0j,-1j*w]
+    solution = solve_ivp(equations,(rb+1e-6,rb+0.1),y0,method = "DOP853"
+                         ,rtol = 1e-10,atol =  1e-12)
+    return solution
+def exterior(w,l):
+    def equations(y,u):
+        r = rb+0.1 + y*1j
+        R, P = u
+        dR = 1j*P/g(r)
+        dP =1j*(Vr(r,l) - w**2)*R/g(r)
+        return [dR,dP]
+    y0 = [1+0j,1j*w]
+    solution = solve_ivp(equations,(80,0),y0,method = "DOP853"
+                         ,rtol = 1e-10,atol =  1e-12)
+    return solution
+
+def wronskian(x,l):
+    w = x[0] + x[1]*1j
+    Ri , Pi  = interioir(w,l).y[:,-1]
+    Ro , Po  = exterior(w,l).y[:,-1]
+    equation = Pi/Ri - Po/Ro
+    return [equation.real,equation.imag]
+for l,w in omegas:
+    sol =  root(wronskian,[w.real,w.imag],args = (l,),tol = 1e-10)
+    omega = sol.x[0] + sol.x[1]*1j
+    print(omega)
+
+print(sol.success)
+
