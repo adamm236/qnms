@@ -88,7 +88,7 @@ for l,w in omegas:
     print("l =", l)
     print("Omega:", omega)
     plt.scatter(omega.real,omega.imag,color="red",s=80)
-    plt.scatter(w.real,w.imag,marker="x",color="re
+    plt.scatter(w.real,w.imag,marker="x",color="red")
     
 
 plt.grid(True)
