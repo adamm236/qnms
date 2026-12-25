@@ -55,23 +55,27 @@ def wkb(r,l,w):
 result1 = wkb(r1,l,w)
 result2 = wkb(r2,l,w)
 alpha_wkb = np.log(abs(result1[0]/result2[0]))/np.log(r1/r2)
+
+
+
+
 y0 = [1+0j, 0j]
-def equations(r,y,w):
+def equations(r,y,w,l):
     R, P = y
     dR = P*p.drstar_dr(r,p.uco_f,p.uco_g)
     dP = (p.uco_potential(r,l) - w**2)*p.drstar_dr(r,p.uco_f,p.uco_g)*R
     return [dR,dP]
-def solv_R(r,y_initial,where,w):
+def solv_R(interval,y_initial,teval,w,l):
     return solve_ivp(
-        equations, (r[0], r[1]), y_initial,
-        t_eval=where,
+        equations, (interval[0], interval[1]), y_initial,
+        t_eval=teval,
         rtol=1e-9,
-        atol=1e-11,args=(w,)
+        atol=1e-11,args=(w,l,)
     )
 
 
-R1, R2 = solv_R([r0,p.rb],y0,[r1,r2],w).y[0]
-P1, P2 = solv_R([r0,p.rb],y0,[r1,r2],w).y[1]
+R1, R2 = solv_R([r0,p.rb],y0,[r1,r2],w,l).y[0]
+P1, P2 = solv_R([r0,p.rb],y0,[r1,r2],w,l).y[1]
 log_d1,log_d2  = P1/R1 ,P2/R2
 
 difference_wkb = result2[0]/result1[0]
@@ -83,9 +87,10 @@ log_deriviative_error1 =np.abs(result1[2]- log_d1)/np.abs(log_d1)* 100
 log_deriviative_error2 =np.abs(result2[2]- log_d2)/np.abs(log_d2)* 100 
 rel_error = np.abs(difference_wkb-difference_numerical)/np.abs(difference_numerical) * 100
 alpha_numerical =  np.log(np.abs(R1/R2))/np.log(r1/r2) 
-
-print("The difference in the logarithmic derivative is at r = {} =  {}".format(r1 , log_deriviative_error1))
-print("The difference in the logarithmic derivative is at r = {}= {}".format(r2 , log_deriviative_error1))
-print("The exact wave function behaves as C1r to the {}".format(alpha_numerical))
-print(" The WKB function behaves as C2r to the: {}".format(alpha_wkb))
-print("The Normalized Complex wave function difference is: {}".format(rel_error))
+rt = p.fine_r0([w.real,w.imag],l)
+print(rt.x)
+#print("The difference in the logarithmic derivative is at r = {} =  {}".format(r1 , log_deriviative_error1))
+#print("The difference in the logarithmic derivative is at r = {}= {}".format(r2 , log_deriviative_error1))
+#print("The exact wave function behaves as C1r to the {}".format(alpha_numerical))
+#print(" The WKB function behaves as C2r to the: {}".format(alpha_wkb))
+#print("The Normalized Complex wave function difference is: {}".format(rel_error))

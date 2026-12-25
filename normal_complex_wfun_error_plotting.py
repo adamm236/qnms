@@ -2,13 +2,14 @@ import Origin_wave_function as wf
 import numpy as np
 from scipy.integrate import solve_ivp
 import matplotlib.pyplot as plt
-
+#TODO edit the code so that is correctly calcualtes the error
+# between the wave function and the wkb in region 1 and region2
 radiuses = np.geomspace(100*wf.r0,wf.r2,1000)
 result_wkb = []
 for r in radiuses:
     result_wkb.append(wf.wkb(r,wf.l,wf.w)[0])
 
-sol = wf.solv_R([wf.r0, wf.r2],wf.y0,radiuses,wf.w)
+sol = wf.solv_R([wf.r0, wf.r2],wf.y0,radiuses,wf.w,wf.l)
 R_normal = sol.y[0]/sol.y[0][-1]
 wkb_normal = [x/result_wkb[-1] for x in result_wkb]
 error = [np.abs(y-x)/np.abs(x) *100 for x ,y in zip(R_normal,wkb_normal)]

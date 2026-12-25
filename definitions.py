@@ -1,4 +1,5 @@
 import numpy as np
+from scipy.optimize import root
 #This file contains the definition for the exterioir and interior functions
 # gl(r),gr(r),fl(r),fr(r), vl(r),vr(r), q(r)
 
@@ -46,7 +47,14 @@ def sch_dfg(r):
 # the Schwarzchild potential 
 def sch_potential(r,ell):
     return potential(r,ell,s,sch_f(r),sch_g(r),sch_dfg(r))
-
+def fine_r0(x,l):
+    w = x[0] + x[1]*1j
+    def equation(z):
+        r = z[0]+z[1]*1j
+        function = w**2 - uco_potential(r,l)
+        return [function.real,function.imag]
+    sol = root(equation,x0=[3,0])
+    return sol
 
 
 
